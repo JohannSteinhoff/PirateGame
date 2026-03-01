@@ -1,0 +1,19 @@
+# Unreal Engine generated files - do not commit these
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# Visual Studio
+.vs/
+*.VC.db
+*.VC.opendb
+*.suo
+*.sdf
+*.opensdf
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

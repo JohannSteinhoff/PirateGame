@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(reg query:*)",
+      "Bash(powershell.exe:*)",
+      "Bash(git:*)"
+    ]
+  }
+}
