@@ -2,6 +2,7 @@
 
 
 #include "ShooterCharacter.h"
+#include "Net/UnrealNetwork.h"
 #include "ShooterWeapon.h"
 #include "EnhancedInputComponent.h"
 #include "Components/InputComponent.h"
@@ -15,6 +16,9 @@
 
 AShooterCharacter::AShooterCharacter()
 {
+	// enable replication so this actor syncs across the network
+	bReplicates = true;
+
 	// create the noise emitter component
 	PawnNoiseEmitter = CreateDefaultSubobject<UPawnNoiseEmitterComponent>(TEXT("Pawn Noise Emitter"));
 
@@ -41,6 +45,21 @@ void AShooterCharacter::EndPlay(EEndPlayReason::Type EndPlayReason)
 	GetWorld()->GetTimerManager().ClearTimer(RespawnTimer);
 }
 
+void AShooterCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	// replicate CurrentHP to all clients whenever it changes on the server
+	DOREPLIFETIME(AShooterCharacter, CurrentHP);
+}
+
+void AShooterCharacter::OnRep_CurrentHP()
+{
+	// this runs on clients when the server's CurrentHP value arrives
+	// update the health bar UI
+	OnDamaged.Broadcast(FMath::Max(0.0f, CurrentHP / MaxHP));
+}
+
 void AShooterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	// base class handles move, aim and jump inputs
@@ -61,6 +80,12 @@ void AShooterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 
 float AShooterCharacter::TakeDamage(float Damage, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
+	// only the server is allowed to process damage — clients just wait for the replicated HP value
+	if (!HasAuthority())
+	{
+		return 0.0f;
+	}
+
 	// ignore if already dead
 	if (CurrentHP <= 0.0f)
 	{

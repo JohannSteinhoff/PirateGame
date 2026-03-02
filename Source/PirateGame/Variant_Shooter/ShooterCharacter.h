@@ -56,7 +56,12 @@ protected:
 	float MaxHP = 500.0f;
 
 	/** Current HP remaining to this character */
+	UPROPERTY(ReplicatedUsing=OnRep_CurrentHP)
 	float CurrentHP = 0.0f;
+
+	/** Called automatically on clients when CurrentHP changes */
+	UFUNCTION()
+	void OnRep_CurrentHP();
 
 	/** Team ID for this character*/
 	UPROPERTY(EditAnywhere, Category="Team")
@@ -89,6 +94,9 @@ public:
 
 	/** Constructor */
 	AShooterCharacter();
+
+	/** Registers which properties should be replicated to clients */
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
 

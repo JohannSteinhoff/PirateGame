@@ -12,6 +12,9 @@
 
 APirateGameCharacter::APirateGameCharacter()
 {
+	// enable replication — required for other players to see this character across the network
+	bReplicates = true;
+
 	// Set size for collision capsule
 	GetCapsuleComponent()->InitCapsuleSize(55.f, 96.0f);
 	
